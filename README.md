@@ -48,7 +48,7 @@ ReachInbox AI Email Onebox is an intelligent email management system that automa
 
 ### 1. Clone the repository
 
-git clone https://github.com/yourusername/reachinbox-onebox.git
+git clone https://github.com/madhunayani/reachinbox-onebox.git
 cd reachinbox-onebox
 
 

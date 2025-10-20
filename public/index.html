@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReachInbox - AI Email Management Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4F46E5;
+            --primary-dark: #4338CA;
+            --secondary: #7C3AED;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --border: #E5E7EB;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            padding: 24px 32px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #6B7280;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            background: #ECFDF5;
+            color: var(--success);
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Filters Panel */
+        .filters-panel {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .filters-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9CA3AF;
+        }
+
+        select {
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 2px solid var(--border);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light);
+        }
+
+        /* Email List */
+        .email-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .email-list-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .email-list-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .email-count {
+            font-size: 14px;
+            color: #6B7280;
+            background: var(--light);
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        .email-item {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .email-item:last-child {
+            border-bottom: none;
+        }
+
+        .email-item:hover {
+            background: #F9FAFB;
+        }
+
+        .email-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .email-from {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        .email-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .category-badge {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-Interested { background: #D1FAE5; color: #065F46; }
+        .badge-Meeting-Booked { background: #DBEAFE; color: #1E40AF; }
+        .badge-Not-Interested { background: #FEE2E2; color: #991B1B; }
+        .badge-Spam { background: #F3F4F6; color: #374151; }
+        .badge-Out-of-Office { background: #FEF3C7; color: #92400E; }
+        .badge-Uncategorized { background: #E5E7EB; color: #4B5563; }
+
+        .email-date {
+            font-size: 12px;
+            color: #9CA3AF;
+        }
+
+        .email-subject {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+
+        .email-preview {
+            font-size: 13px;
+            color: #6B7280;
+            line-height: 1.6;
+        }
+
+        .loading, .no-results {
+            text-align: center;
+            padding: 80px 40px;
+            color: #9CA3AF;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 12px; }
+            header { flex-direction: column; gap: 16px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .filters-row { flex-direction: column; }
+            .search-box { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <div class="logo">📧</div>
+                <div>
+                    <h1>ReachInbox</h1>
+                    <p class="subtitle">AI-Powered Email Management Platform</p>
+                </div>
+            </div>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>System Online</span>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Total Emails</span>
+                    <div class="stat-icon" style="background: #EEF2FF; color: var(--primary);">📨</div>
+                </div>
+                <div class="stat-value" id="totalEmails">0</div>
+                <div class="stat-change">↗ Synced in real-time</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Interested Leads</span>
+                    <div class="stat-icon" style="background: #D1FAE5; color: var(--success);">🎯</div>
+                </div>
+                <div class="stat-value" id="interestedCount">0</div>
+                <div class="stat-change">High priority responses</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Meetings Booked</span>
+                    <div class="stat-icon" style="background: #DBEAFE; color: #3B82F6;">📅</div>
+                </div>
+                <div class="stat-value" id="meetingCount">0</div>
+                <div class="stat-change">Scheduled conversations</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Spam Filtered</span>
+                    <div class="stat-icon" style="background: #FEE2E2; color: var(--danger);">🚫</div>
+                </div>
+                <div class="stat-value" id="spamCount">0</div>
+                <div class="stat-change">AI-powered filtering</div>
+            </div>
+        </div>
+
+        <!-- Filters Panel -->
+        <div class="filters-panel">
+            <div class="filters-row">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchQuery" placeholder="Search emails by subject, sender, or content...">
+                </div>
+                
+                <select id="accountFilter">
+                    <option value="">All Accounts</option>
+                </select>
+
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Interested">Interested</option>
+                    <option value="Meeting Booked">Meeting Booked</option>
+                    <option value="Not Interested">Not Interested</option>
+                    <option value="Spam">Spam</option>
+                    <option value="Out of Office">Out of Office</option>
+                    <option value="Uncategorized">Uncategorized</option>
+                </select>
+
+                <button class="btn btn-primary" onclick="searchEmails()">
+                    <span>Search</span>
+                </button>
+
+                <button class="btn btn-secondary" onclick="loadEmails()">
+                    <span>🔄 Refresh</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Email List -->
+        <div class="email-container">
+            <div class="email-list-header">
+                <h2 class="email-list-title">Inbox</h2>
+                <span class="email-count" id="emailCountBadge">Loading...</span>
+            </div>
+            <div id="emailList">
+                <div class="loading">Loading your emails</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const API_URL = 'http://localhost:3000/api';
+    let currentPage = 1;
+    const EMAILS_PER_PAGE = 50; // Show 50 emails at a time for better performance
+
+    async function loadAccounts() {
+        try {
+            const response = await fetch(`${API_URL}/accounts`);
+            const data = await response.json();
+            
+            const accountFilter = document.getElementById('accountFilter');
+            if (data.success && data.data) {
+                data.data.forEach(account => {
+                    const option = document.createElement('option');
+                    option.value = account;
+                    option.textContent = account;
+                    accountFilter.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Error loading accounts:', error);
+        }
+    }
+
+    async function loadEmails(page = 1) {
+        const emailList = document.getElementById('emailList');
+        emailList.innerHTML = '<div class="loading">Loading your emails</div>';
+
+        try {
+            // Fetch total count first
+            const countResponse = await fetch(`${API_URL}/emails?limit=1`);
+            const countData = await countResponse.json();
+            const totalEmails = countData.pagination?.total || 0;
+
+            // Fetch actual emails with pagination
+            const offset = (page - 1) * EMAILS_PER_PAGE;
+            const response = await fetch(`${API_URL}/emails?limit=${EMAILS_PER_PAGE}&from=${offset}`);
+            const data = await response.json();
+
+            if (data.success && data.data.length > 0) {
+                displayEmails(data.data);
+                updateStats(data.data, totalEmails);
+                
+                // Show pagination info
+                const showing = Math.min(offset + EMAILS_PER_PAGE, totalEmails);
+                document.getElementById('emailCountBadge').textContent = 
+                    `Showing ${offset + 1}-${showing} of ${totalEmails} emails`;
+                
+                // Add pagination controls if needed
+                if (totalEmails > EMAILS_PER_PAGE) {
+                    addPaginationControls(page, totalEmails);
+                }
+            } else {
+                emailList.innerHTML = '<div class="no-results">📭 No emails found. Emails are being synced from your accounts...</div>';
+                document.getElementById('emailCountBadge').textContent = '0 emails';
+            }
+        } catch (error) {
+            console.error('Error loading emails:', error);
+            emailList.innerHTML = '<div class="no-results">❌ Error loading emails. Please check if the server is running.</div>';
+        }
+    }
+
+    async function searchEmails() {
+        const query   = document.getElementById('searchQuery').value;
+        const account = document.getElementById('accountFilter').value;
+        const category= document.getElementById('categoryFilter').value;
+
+        const emailList = document.getElementById('emailList');
+        emailList.innerHTML = '<div class="loading">Searching</div>';
+
+        try {
+            let url = `${API_URL}/emails?limit=50`; // better UI perf
+            if (query)    url += `&q=${encodeURIComponent(query)}`;
+            if (account)  url += `&account=${encodeURIComponent(account)}`;
+            if (category) url += `&category=${encodeURIComponent(category)}`;
+
+            console.log('Search URL:', url); // Debug
+
+            const response = await fetch(url);
+            const data = await response.json();
+
+            console.log('Search results:', data); // Debug
+
+            if (data.success && data.data && data.data.length > 0) {
+                displayEmails(data.data);
+                updateStats(data.data, data.data.length);
+                document.getElementById('emailCountBadge').textContent = `${data.data.length} emails found`;
+            } else {
+                emailList.innerHTML = '<div class="no-results">🔍 No results found for your search</div>';
+                document.getElementById('emailCountBadge').textContent = '0 emails';
+            }
+        } catch (error) {
+            console.error('Error searching emails:', error);
+            emailList.innerHTML = '<div class="no-results">❌ Error searching emails</div>';
+        }
+    }
+
+
+
+    // Add event listeners for filters to auto-search
+    function setupFilterListeners() {
+        // Account filter
+        document.getElementById('accountFilter').addEventListener('change', function() {
+            searchEmails();
+        });
+
+        // Category filter
+        document.getElementById('categoryFilter').addEventListener('change', function() {
+            searchEmails();
+        });
+
+        // Search on Enter key
+        document.getElementById('searchQuery').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchEmails();
+        });
+    }
+
+    function displayEmails(emails) {
+    const emailList = document.getElementById('emailList');
+    if (emails.length === 0) {
+        emailList.innerHTML = '<div class="no-results">No emails to display</div>';
+        return;
+    }
+
+    emailList.innerHTML = emails.map(email => `
+        <div class="email-item" id="email-${email.id}">
+            <div class="email-header-row">
+                <span class="email-from">${escapeHtml(email.from || 'Unknown sender')}</span>
+                <div class="email-meta">
+                    <span class="category-badge badge-${(email.aiCategory || 'Uncategorized').replace(/ /g, '-')}">${email.aiCategory || 'Uncategorized'}</span>
+                    <span class="email-date">${formatDate(email.date)}</span>
+                </div>
+            </div>
+            <div class="email-subject">${escapeHtml(email.subject || '(No Subject)')}</div>
+            <div class="email-preview">${escapeHtml((email.body || '').substring(0, 180))}${(email.body || '').length > 180 ? '...' : ''}</div>
+            
+            <!-- AI Reply Section -->
+            <div style="margin-top: 12px; display: flex; gap: 8px; align-items: center;">
+                <button class="btn btn-secondary" onclick="generateReply('${email.id}', '${email.accountId}')" 
+                        id="btn-${email.id}" style="font-size: 12px; padding: 8px 16px;">
+                    🤖 Suggest AI Reply
+                </button>
+                <div id="reply-${email.id}" style="display: none; margin-left: 12px;"></div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Add this new function
+async function generateReply(emailId, accountId) {
+    const button = document.getElementById(`btn-${emailId}`);
+    const replyDiv = document.getElementById(`reply-${emailId}`);
+    
+    button.textContent = '⏳ Generating...';
+    button.disabled = true;
+    
+    try {
+        const response = await fetch(`${API_URL}/emails/${emailId}/suggest-reply?account=${accountId}`, {
+            method: 'POST'
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            replyDiv.style.display = 'block';
+            replyDiv.innerHTML = `
+                <div style="background: #F9FAFB; padding: 16px; border-radius: 8px; border-left: 4px solid var(--primary); margin-top: 12px;">
+                    <div style="font-weight: 600; color: var(--dark); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                        <span>💡</span>
+                        <span>AI-Generated Reply:</span>
+                    </div>
+                    <div style="color: #374151; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(data.data.suggestedReply)}</div>
+                    <button onclick="copyReply('${emailId}')" class="btn btn-secondary" style="margin-top: 12px; font-size: 12px; padding: 6px 12px;">
+                        📋 Copy Reply
+                    </button>
+                </div>
+            `;
+            button.textContent = '✅ Reply Generated';
+        } else {
+            throw new Error(data.error || 'Failed to generate reply');
+        }
+    } catch (error) {
+        console.error('Error generating reply:', error);
+        replyDiv.style.display = 'block';
+        replyDiv.innerHTML = `
+            <div style="color: var(--danger); font-size: 12px; margin-top: 8px;">
+                ❌ Error generating reply. Please try again.
+            </div>
+        `;
+        button.textContent = '🤖 Suggest AI Reply';
+        button.disabled = false;
+    }
+}
+
+function copyReply(emailId) {
+    const replyDiv = document.getElementById(`reply-${emailId}`);
+    const replyText = replyDiv.querySelector('div[style*="white-space"]').textContent;
+    
+    navigator.clipboard.writeText(replyText).then(() => {
+        alert('✅ Reply copied to clipboard!');
+    });
+}
+
+    function updateStats(emails, totalCount = null) {
+        // If totalCount is provided, use it for total emails
+        if (totalCount !== null) {
+            document.getElementById('totalEmails').textContent = totalCount;
+        } else {
+            document.getElementById('totalEmails').textContent = emails.length;
+        }
+
+        // Calculate stats from current view
+        document.getElementById('interestedCount').textContent = 
+            emails.filter(e => e.aiCategory === 'Interested').length;
+        document.getElementById('meetingCount').textContent = 
+            emails.filter(e => e.aiCategory === 'Meeting Booked').length;
+        document.getElementById('spamCount').textContent = 
+            emails.filter(e => e.aiCategory === 'Spam').length;
+    }
+
+    function addPaginationControls(currentPage, totalEmails) {
+        const totalPages = Math.ceil(totalEmails / EMAILS_PER_PAGE);
+        const emailList = document.getElementById('emailList');
+        
+        const paginationHtml = `
+            <div style="display: flex; justify-content: center; padding: 20px; gap: 10px;">
+                ${currentPage > 1 ? `<button class="btn btn-secondary" onclick="loadEmails(${currentPage - 1})">← Previous</button>` : ''}
+                <span style="padding: 12px; color: #6B7280;">Page ${currentPage} of ${totalPages}</span>
+                ${currentPage < totalPages ? `<button class="btn btn-secondary" onclick="loadEmails(${currentPage + 1})">Next →</button>` : ''}
+            </div>
+        `;
+        
+        emailList.insertAdjacentHTML('beforeend', paginationHtml);
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return 'Unknown date';
+        const date = new Date(dateString);
+        const now = new Date();
+        const diff = now - date;
+        const hours = Math.floor(diff / 3600000);
+        const days = Math.floor(diff / 86400000);
+
+        if (hours < 1) return 'Just now';
+        if (hours < 24) return `${hours}h ago`;
+        if (days < 7) return `${days}d ago`;
+        return date.toLocaleDateString();
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+
+    // Initialize everything
+    window.onload = async () => {
+        await loadAccounts();
+        setupFilterListeners();
+        await loadEmails();
+    };
+
+    // Auto-refresh every 30 seconds
+    setInterval(() => {
+        // Only refresh if no filters are active
+        const hasFilters = document.getElementById('searchQuery').value || 
+                          document.getElementById('accountFilter').value || 
+                          document.getElementById('categoryFilter').value;
+        
+        if (!hasFilters) {
+            loadEmails(currentPage);
+        }
+    }, 30000);
+</script>
+</body>
+</html>
